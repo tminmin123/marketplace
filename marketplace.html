@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lenora — Camera Rentals</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE6;
+    --blush: #E8C5B0;
+    --dusty-rose: #C9967A;
+    --terracotta: #A0614A;
+    --espresso: #2C1A14;
+    --sage: #A3AD94;
+    --warm-white: #FBF7F2;
+    --gold: #C9A96E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--warm-white);
+    color: var(--espresso);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--dusty-rose);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--dusty-rose);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s ease, width 0.3s, height 0.3s, opacity 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%;
+    padding: 28px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 100;
+    mix-blend-mode: normal;
+    background: rgba(251,247,242,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,150,122,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    color: var(--espresso);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--dusty-rose); font-style: italic; }
+
+  .nav-links {
+    display: flex; gap: 42px; list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none; color: var(--espresso);
+    font-size: 0.78rem; letter-spacing: 0.15em;
+    text-transform: uppercase; font-weight: 500;
+    position: relative; padding-bottom: 2px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--dusty-rose);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--espresso);
+    color: var(--cream) !important;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.15em;
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--dusty-rose); }
+  .nav-cta { transition: background 0.3s; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    padding: 180px 60px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; z-index: 2;
+  }
+
+  .hero-tag {
+    font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--dusty-rose); margin-bottom: 32px; font-weight: 500;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-tag::before {
+    content: ''; width: 32px; height: 1px; background: var(--dusty-rose);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.2rem, 5vw, 5.2rem);
+    line-height: 1.1;
+    color: var(--espresso);
+    margin-bottom: 28px;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--dusty-rose);
+    display: block;
+  }
+
+  .hero-desc {
+    font-size: 1rem; font-weight: 300;
+    line-height: 1.85; color: #6B4C3B;
+    max-width: 400px; margin-bottom: 52px;
+  }
+
+  .hero-btns {
+    display: flex; gap: 18px; align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--espresso); color: var(--cream);
+    padding: 16px 36px; border-radius: 40px;
+    font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase;
+    text-decoration: none; font-weight: 500;
+    transition: all 0.3s ease;
+    border: 2px solid var(--espresso);
+  }
+  .btn-primary:hover {
+    background: transparent; color: var(--espresso);
+  }
+
+  .btn-ghost {
+    color: var(--espresso); font-size: 0.8rem;
+    letter-spacing: 0.1em; text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 400;
+  }
+  .btn-ghost .arrow {
+    width: 32px; height: 32px;
+    border: 1px solid var(--blush); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover .arrow { background: var(--blush); }
+
+  .hero-right {
+    position: relative; overflow: hidden;
+  }
+
+  .hero-img-wrap {
+    width: 100%; height: 100%;
+    position: relative;
+  }
+
+  .hero-img-wrap::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,150,122,0.25) 0%, transparent 60%);
+    z-index: 1;
+  }
+
+  .hero-photo {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: sepia(8%) saturate(90%);
+  }
+
+  .hero-float-card {
+    position: absolute; bottom: 80px; left: -60px;
+    background: var(--warm-white);
+    padding: 24px 30px;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(44,26,20,0.12);
+    z-index: 10;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float-label {
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dusty-rose); margin-bottom: 6px;
+  }
+  .float-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--espresso);
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; z-index: 10;
+    animation: fadeIn 1s 1.5s both;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--dusty-rose), transparent);
+    animation: scrollDrop 2s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    background: var(--espresso);
+    padding: 18px 0; overflow: hidden;
+    border-top: 1px solid rgba(201,150,122,0.2);
+    border-bottom: 1px solid rgba(201,150,122,0.2);
+  }
+  .marquee-track {
+    display: flex; gap: 0; white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .marquee-item {
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--blush); padding: 0 40px;
+    display: inline-flex; align-items: center; gap: 40px;
+  }
+  .marquee-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--dusty-rose); flex-shrink: 0;
+  }
+
+  /* CAMERAS SECTION */
+  .cameras {
+    padding: 140px 60px;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 80px;
+  }
+
+  .section-tag {
+    font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--dusty-rose); margin-bottom: 14px; font-weight: 500;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+    line-height: 1.15; color: var(--espresso);
+  }
+  .section-title em { font-style: italic; color: var(--dusty-rose); }
+
+  .section-link {
+    font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--espresso); text-decoration: none;
+    border-bottom: 1px solid var(--blush); padding-bottom: 3px;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .section-link:hover { color: var(--dusty-rose); border-color: var(--dusty-rose); }
+
+  .camera-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .camera-card {
+    background: var(--cream);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                box-shadow 0.4s ease;
+    position: relative;
+  }
+  .camera-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 30px 70px rgba(44,26,20,0.12);
+  }
+
+  .camera-card.featured {
+    grid-row: span 2;
+    background: var(--espresso);
+  }
+
+  .camera-img {
+    width: 100%; aspect-ratio: 4/3; object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+  .camera-card.featured .camera-img { aspect-ratio: 3/4; }
+  .camera-card:hover .camera-img { transform: scale(1.04); }
+
+  .camera-img-wrap { overflow: hidden; position: relative; }
+
+  .camera-badge {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--dusty-rose); color: white;
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .camera-info { padding: 28px; }
+
+  .camera-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; margin-bottom: 6px;
+    color: var(--espresso);
+  }
+  .camera-card.featured .camera-name { color: var(--cream); }
+
+  .camera-type {
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--dusty-rose); margin-bottom: 16px;
+  }
+  .camera-card.featured .camera-type { color: var(--blush); }
+
+  .camera-features {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .feat-tag {
+    background: rgba(201,150,122,0.15); color: var(--terracotta);
+    padding: 4px 12px; border-radius: 12px;
+    font-size: 0.65rem; letter-spacing: 0.1em;
+  }
+  .camera-card.featured .feat-tag {
+    background: rgba(255,255,255,0.1); color: var(--blush);
+  }
+
+  .camera-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .camera-price {
+    font-family: 'Playfair Display', serif; font-size: 1.5rem;
+    color: var(--espresso);
+  }
+  .camera-card.featured .camera-price { color: var(--cream); }
+  .camera-price span {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.1em; color: var(--dusty-rose);
+    font-weight: 400;
+  }
+
+  .rent-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--espresso); color: var(--cream);
+    border: none; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; transition: all 0.3s;
+  }
+  .camera-card.featured .rent-btn {
+    background: var(--dusty-rose);
+  }
+  .rent-btn:hover { background: var(--dusty-rose); transform: scale(1.1); }
+
+  /* AESTHETIC SECTION */
+  .aesthetic {
+    padding: 120px 60px;
+    background: var(--cream);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px; align-items: center;
+  }
+
+  .aesthetic-images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    position: relative;
+  }
+
+  .aimg {
+    border-radius: 16px; overflow: hidden;
+    aspect-ratio: 3/4; object-fit: cover;
+    display: block;
+    filter: sepia(5%) saturate(85%);
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+  .aimg:hover { transform: scale(1.02); filter: sepia(0%) saturate(100%); }
+  .aimg.tall { aspect-ratio: 3/5; }
+  .aimg.shift { margin-top: 40px; }
+
+  .aesthetic-content {}
+
+  .aesthetic-text {
+    font-size: 1rem; line-height: 1.95; color: #6B4C3B;
+    font-weight: 300; margin-bottom: 40px;
+  }
+
+  .stats-row {
+    display: flex; gap: 48px; margin-bottom: 48px;
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--espresso); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dusty-rose);
+  }
+
+  /* HOW IT WORKS */
+  .how {
+    padding: 140px 60px;
+    position: relative;
+  }
+
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px; margin-top: 80px;
+    background: var(--blush);
+    border-radius: 20px; overflow: hidden;
+  }
+
+  .how-step {
+    background: var(--warm-white);
+    padding: 50px 36px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .how-step:hover { background: var(--cream); }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; color: rgba(201,150,122,0.2);
+    line-height: 1; margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .step-icon {
+    font-size: 1.6rem; margin-bottom: 20px;
+  }
+
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--espresso);
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-size: 0.85rem; line-height: 1.75; color: #8C6555;
+    font-weight: 300;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--espresso);
+    padding: 140px 60px;
+    position: relative; overflow: hidden;
+  }
+
+  .testimonials::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 40rem; line-height: 0.7;
+    color: rgba(255,255,255,0.02);
+    position: absolute; top: 0; left: -30px;
+    pointer-events: none; user-select: none;
+  }
+
+  .testimonials .section-title { color: var(--cream); }
+  .testimonials .section-tag { color: var(--blush); }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px; margin-top: 70px;
+  }
+
+  .testi-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(232,197,176,0.12);
+    border-radius: 20px; padding: 40px;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .testi-card:hover {
+    background: rgba(255,255,255,0.08);
+    transform: translateY(-4px);
+  }
+
+  .stars { color: var(--gold); font-size: 0.8rem; margin-bottom: 20px; letter-spacing: 4px; }
+
+  .testi-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-size: 1.05rem;
+    color: var(--cream); line-height: 1.75;
+    margin-bottom: 28px;
+  }
+
+  .testi-author {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .author-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--dusty-rose);
+    filter: sepia(10%);
+  }
+  .author-name {
+    font-size: 0.82rem; font-weight: 500; color: var(--cream);
+    letter-spacing: 0.05em;
+  }
+  .author-handle {
+    font-size: 0.7rem; color: var(--blush); letter-spacing: 0.08em;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 160px 60px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,150,122,0.15) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    border-radius: 50%;
+  }
+
+  .cta-section .section-tag { justify-content: center; display: flex; }
+  .cta-section .section-title { font-size: clamp(2.8rem, 5vw, 5rem); margin-bottom: 24px; }
+
+  .cta-desc {
+    font-size: 1rem; font-weight: 300; line-height: 1.8;
+    color: #6B4C3B; max-width: 480px; margin: 0 auto 52px;
+  }
+
+  .cta-btns {
+    display: flex; gap: 18px; justify-content: center; align-items: center;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--espresso);
+    padding: 70px 60px 40px;
+  }
+
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+    border-bottom: 1px solid rgba(232,197,176,0.1);
+    padding-bottom: 60px;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--cream); margin-bottom: 16px;
+  }
+  .footer-logo span { color: var(--dusty-rose); font-style: italic; }
+
+  .footer-tagline {
+    font-size: 0.85rem; color: var(--blush); line-height: 1.75;
+    font-weight: 300; max-width: 240px; margin-bottom: 28px;
+  }
+
+  .social-links {
+    display: flex; gap: 14px;
+  }
+  .social-link {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(232,197,176,0.2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--blush); font-size: 0.8rem; text-decoration: none;
+    transition: all 0.3s;
+  }
+  .social-link:hover { border-color: var(--dusty-rose); color: var(--dusty-rose); }
+
+  .footer-col-title {
+    font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--dusty-rose); margin-bottom: 24px; font-weight: 500;
+  }
+
+  .footer-links {
+    list-style: none; display: flex; flex-direction: column; gap: 12px;
+  }
+  .footer-links a {
+    color: var(--blush); text-decoration: none; font-size: 0.85rem;
+    font-weight: 300; transition: color 0.3s;
+    letter-spacing: 0.03em;
+  }
+  .footer-links a:hover { color: var(--cream); }
+
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem; color: rgba(232,197,176,0.4);
+    letter-spacing: 0.06em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Camera placeholder images using CSS gradients */
+  .cam-placeholder {
+    width: 100%;
+    display: block;
+    position: relative;
+  }
+  .cam-placeholder.ratio-4-3 { aspect-ratio: 4/3; }
+  .cam-placeholder.ratio-3-4 { aspect-ratio: 3/4; }
+  .cam-placeholder.ratio-3-4b { aspect-ratio: 3/5; }
+
+  .aest-placeholder {
+    border-radius: 16px;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+  .aest-placeholder:hover { transform: scale(1.02); }
+
+  /* Camera visual styles */
+  .cam-1 { background: linear-gradient(145deg, #d4b5a0 0%, #b8957a 40%, #8c6555 100%); }
+  .cam-2 { background: linear-gradient(145deg, #c5c9bd 0%, #a8ad9e 40%, #7a8070 100%); }
+  .cam-3 { background: linear-gradient(145deg, #e8d5c0 0%, #d4c0a8 40%, #b09080 100%); }
+  .cam-4 { background: linear-gradient(145deg, #2c1a14 0%, #4a2d22 40%, #6b4c3B 100%); }
+
+  .cam-icon {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3.5rem; opacity: 0.6;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+  }
+  .cam-icon.small { font-size: 2.5rem; }
+  .cam-icon.large { font-size: 5rem; }
+
+  /* Aesthetic photo placeholders */
+  .ap-1 { background: linear-gradient(160deg, #e8c5b0 0%, #c9967a 50%, #a06145 100%); aspect-ratio: 3/4; }
+  .ap-2 { background: linear-gradient(160deg, #a3ad94 0%, #7d8c70 50%, #5a6b50 100%); aspect-ratio: 3/5; margin-top: 40px; }
+  .ap-3 { background: linear-gradient(160deg, #d4c5b5 0%, #b09080 50%, #8c6555 100%); aspect-ratio: 3/4; }
+  .ap-4 { background: linear-gradient(160deg, #c9a96e 0%, #a08050 50%, #7a6040 100%); aspect-ratio: 3/5; }
+
+  .photo-icon {
+    font-size: 3rem; opacity: 0.4;
+  }
+
+  .ap-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Avatar placeholders */
+  .avatar-placeholder {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid var(--dusty-rose);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+  .av-1 { background: linear-gradient(135deg, #e8c5b0, #c9967a); }
+  .av-2 { background: linear-gradient(135deg, #a3ad94, #7d8c70); }
+  .av-3 { background: linear-gradient(135deg, #d4b5a0, #b8957a); }
+
+  /* ── Skeleton shimmer ── */
+  @keyframes shimmer {
+    0%   { background-position: -700px 0; }
+    100% { background-position:  700px 0; }
+  }
+  .skel {
+    background: linear-gradient(
+      90deg,
+      rgba(201,150,122,0.08) 25%,
+      rgba(201,150,122,0.20) 50%,
+      rgba(201,150,122,0.08) 75%
+    );
+    background-size: 700px 100%;
+    animation: shimmer 1.6s infinite;
+    border-radius: 8px;
+  }
+  .skel-line  { height: 14px; border-radius: 6px; }
+  .skel-title { height: 20px; width: 60%; border-radius: 6px; margin-bottom: 10px; }
+  .skel-sub   { height: 12px; width: 40%; border-radius: 6px; margin-bottom: 20px; }
+  .skel-tag   { height: 24px; width: 58px; border-radius: 12px; display: inline-block; }
+  .skel-price { height: 26px; width: 90px; border-radius: 6px; }
+  .skel-btn   { height: 42px; width: 42px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Real product images ── */
+  .camera-img-real {
+    width: 100%; display: block; object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .camera-card.featured .camera-img-real { aspect-ratio: 3/4; }
+  .camera-card:not(.featured) .camera-img-real { aspect-ratio: 4/3; }
+  .camera-card:hover .camera-img-real { transform: scale(1.04); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Len<span>ora</span></a>
+  <ul class="nav-links">
+    <li><a href="#cameras">Cameras</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#" class="nav-cta">Rent Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">Est. 2024 · Seoul · Los Angeles</p>
+    <h1 class="hero-title">
+      Shoot life<br>
+      <em>beautifully.</em>
+    </h1>
+    <p class="hero-desc">
+      Curated film and digital cameras for those who see the world through a softer lens. Rent by the day, create forever.
+    </p>
+    <div class="hero-btns">
+      <a href="#cameras" class="btn-primary">Browse Cameras</a>
+      <a href="#how" class="btn-ghost">
+        <span class="arrow">→</span>
+        How it works
+      </a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <div class="cam-placeholder cam-4" style="width:100%;height:100%;position:absolute;top:0;left:0;">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
+          <div style="font-size:8rem;opacity:0.12;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.5));">📷</div>
+          <div style="width:200px;height:2px;background:rgba(232,197,176,0.2);"></div>
+          <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.5rem;color:rgba(232,197,176,0.3);letter-spacing:0.1em;">capture the moment</div>
+          <!-- Decorative circles -->
+          <div style="position:absolute;top:20%;right:15%;width:180px;height:180px;border:1px solid rgba(201,150,122,0.15);border-radius:50%;"></div>
+          <div style="position:absolute;top:25%;right:20%;width:100px;height:100px;border:1px solid rgba(201,150,122,0.1);border-radius:50%;"></div>
+          <div style="position:absolute;bottom:30%;left:10%;width:120px;height:120px;border:1px solid rgba(201,150,122,0.12);border-radius:50%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-float-card">
+      <div class="float-label">This Week's Favourite</div>
+      <div class="float-val">🎞 Contax T2</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Film Photography <span class="marquee-dot"></span></span>
+    <span class="marquee-item">35mm Cameras <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Golden Hour Vibes <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Instant Film <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Aesthetic Portraits <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Day Rentals <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Free Delivery <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Film Photography <span class="marquee-dot"></span></span>
+    <span class="marquee-item">35mm Cameras <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Golden Hour Vibes <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Instant Film <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Aesthetic Portraits <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Day Rentals <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Free Delivery <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- CAMERAS -->
+<section class="cameras" id="cameras">
+  <div class="section-header fade-in">
+    <div>
+      <p class="section-tag">The Collection</p>
+      <h2 class="section-title">Cameras that <em>dream</em></h2>
+    </div>
+    <a href="#" class="section-link">View All →</a>
+  </div>
+
+  <div class="camera-grid" id="cameraGrid">
+    <!-- Cards injected by JS from Google Sheets CSV -->
+  </div>
+</section>
+
+<!-- AESTHETIC / ABOUT -->
+<section class="aesthetic" id="about">
+  <div class="aesthetic-images fade-in">
+    <div class="aest-placeholder ap-1">
+      <div class="ap-inner"><span class="photo-icon">🌿</span></div>
+    </div>
+    <div class="aest-placeholder ap-2">
+      <div class="ap-inner"><span class="photo-icon">✨</span></div>
+    </div>
+    <div class="aest-placeholder ap-3">
+      <div class="ap-inner"><span class="photo-icon">🌸</span></div>
+    </div>
+    <div class="aest-placeholder ap-4">
+      <div class="ap-inner"><span class="photo-icon">🎞</span></div>
+    </div>
+  </div>
+
+  <div class="aesthetic-content fade-in">
+    <p class="section-tag">Our Story</p>
+    <h2 class="section-title">Made for <em>creators</em><br>who feel deeply</h2>
+    <div style="width:48px;height:2px;background:var(--dusty-rose);margin:28px 0;"></div>
+    <p class="aesthetic-text">
+      Lenora was born from a simple belief: every woman deserves access to cameras that turn ordinary days into visual poetry. We curate only the most photogenic, character-rich cameras — from classic film to cutting-edge digital — and deliver them right to your door.
+    </p>
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">80+</div>
+        <div class="stat-label">Cameras</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Rating</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12K</div>
+        <div class="stat-label">Happy Renters</div>
+      </div>
+    </div>
+    <a href="#" class="btn-primary" style="display:inline-block;">Meet the Collection →</a>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-header fade-in">
+    <div>
+      <p class="section-tag">The Process</p>
+      <h2 class="section-title">As easy as <em>one, two,<br>three, snap.</em></h2>
+    </div>
+  </div>
+
+  <div class="how-grid fade-in">
+    <div class="how-step">
+      <div class="step-num">01</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">Browse & Choose</div>
+      <p class="step-desc">Explore our curated collection. Filter by vibe, format, or skill level and find your perfect match.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">02</div>
+      <div class="step-icon">📅</div>
+      <div class="step-title">Pick Your Dates</div>
+      <p class="step-desc">Rent for a day, a weekend, or longer. Flexible scheduling around your shoots and trips.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">03</div>
+      <div class="step-icon">📦</div>
+      <div class="step-title">We Deliver</div>
+      <p class="step-desc">Your camera arrives clean, tested, and ready. Free same-day delivery in Seoul and LA.</p>
+    </div>
+    <div class="how-step">
+      <div class="step-num">04</div>
+      <div class="step-icon">🌸</div>
+      <div class="step-title">Shoot & Return</div>
+      <p class="step-desc">Create your magic. Return with our prepaid label — no stress, just beautiful photos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div style="text-align:center;margin-bottom:20px;" class="fade-in">
+    <p class="section-tag" style="justify-content:center;display:flex;">Real Stories</p>
+    <h2 class="section-title">Loved by <em>creatives</em></h2>
+  </div>
+
+  <div class="testi-grid fade-in">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"The Contax T2 made my trip to Kyoto feel like a dream. Every photo looked like a movie still. I'm obsessed."</p>
+      <div class="testi-author">
+        <div class="avatar-placeholder av-1">🌸</div>
+        <div>
+          <div class="author-name">Soyeon Kim</div>
+          <div class="author-handle">@soyeon.captures</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"I tried the Fujifilm X100VI for a weekend and immediately fell in love. Lenora made it so seamless to rent."</p>
+      <div class="testi-author">
+        <div class="avatar-placeholder av-2">🌿</div>
+        <div>
+          <div class="author-name">Mia Tanaka</div>
+          <div class="author-handle">@mia.softlens</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Before committing to buying, I rented three cameras through Lenora. Found my soul camera. 10/10 concept."</p>
+      <div class="testi-author">
+        <div class="avatar-placeholder av-3">✨</div>
+        <div>
+          <div class="author-name">Hana Choi</div>
+          <div class="author-handle">@hanainframe</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <p class="section-tag">Start Today</p>
+  <h2 class="section-title fade-in">Your story<br>starts <em>here.</em></h2>
+  <p class="cta-desc fade-in">Don't wait for the perfect camera. Rent it, feel it, love it — then decide.</p>
+  <div class="cta-btns fade-in">
+    <a href="#cameras" class="btn-primary">Browse Cameras</a>
+    <a href="#" class="btn-ghost">
+      <span class="arrow">→</span>
+      Learn more
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Len<span>ora</span></div>
+      <p class="footer-tagline">Curated cameras for women who see the world beautifully.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">📸</a>
+        <a href="#" class="social-link">𝕚</a>
+        <a href="#" class="social-link">▶</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Cameras</div>
+      <ul class="footer-links">
+        <li><a href="#">Film Cameras</a></li>
+        <li><a href="#">Digital Cameras</a></li>
+        <li><a href="#">Instant Film</a></li>
+        <li><a href="#">Accessories</a></li>
+        <li><a href="#">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Info</div>
+      <ul class="footer-links">
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Delivery Zones</a></li>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Support</div>
+      <ul class="footer-links">
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Damage Policy</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 Lenora Camera Rentals. All rights reserved.</p>
+    <p class="footer-copy">Privacy · Terms · Cookies</p>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mx = 0, my = 0, cx = 0, cy = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  const animateCursor = () => {
+    cx += (mx - cx) * 0.12;
+    cy += (my - cy) * 0.12;
+    cursorRing.style.left = cx + 'px';
+    cursorRing.style.top = cy + 'px';
+    requestAnimationFrame(animateCursor);
+  };
+  animateCursor();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      cursorRing.style.width = '52px';
+      cursorRing.style.height = '52px';
+      cursorRing.style.opacity = '0.3';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursorRing.style.width = '36px';
+      cursorRing.style.height = '36px';
+      cursorRing.style.opacity = '0.5';
+    });
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 100);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── Google Sheets CSV → camera cards ─────────────────────────────────────
+  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTdyntRIvRazKkimMwprAxk0JE3PUYPbPJdD0baYqwwVFnu6H6ZtLMYGMeJWasXp1m6ei8ehaHvPz9y/pub?output=csv';
+
+  const FALLBACK_GRADIENTS = [
+    'linear-gradient(145deg,#2c1a14 0%,#4a2d22 40%,#6b4c3b 100%)',
+    'linear-gradient(145deg,#d4b5a0 0%,#b8957a 40%,#8c6555 100%)',
+    'linear-gradient(145deg,#c5c9bd 0%,#a8ad9e 40%,#7a8070 100%)',
+    'linear-gradient(145deg,#e8d5c0 0%,#d4c0a8 40%,#b09080 100%)',
+  ];
+  const FALLBACK_ICONS = ['📷','📸','🎞','🌸','✨','🎠'];
+
+  /* Robust CSV parser – handles quoted fields that contain commas */
+  function parseCSV(raw) {
+    const lines = raw.split(/\r?\n/).filter(l => l.trim());
+    return lines.map(line => {
+      const cols = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; }
+        else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+        else { cur += ch; }
+      }
+      cols.push(cur.trim());
+      return cols;
+    });
+  }
+
+  /* Map a parsed row array + header index map → product object */
+  function toProduct(row, idx) {
+    const g = key => {
+      const i = idx[key];
+      return i != null && i < row.length ? row[i] : '';
+    };
+    return {
+      name:     g('name'),
+      category: g('category'),
+      desc:     g('desc') || g('description'),
+      price:    g('price'),
+      badge:    g('badge'),
+      img:      g('img') || g('image'),
+    };
+  }
+
+  /* Build the inner HTML for one card */
+  function cardHTML(product, cardIndex) {
+    const isFeatured = cardIndex === 0;
+    const featClass  = isFeatured ? ' featured' : '';
+
+    // ── Image area ──
+    let imgHTML;
+    if (product.img && /^https?:\/\//.test(product.img)) {
+      imgHTML = `<img class="camera-img-real"
+        src="${product.img}" alt="${product.name}"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        ${fallbackImgHTML(cardIndex, isFeatured, true)}`;
+    } else {
+      imgHTML = fallbackImgHTML(cardIndex, isFeatured, false);
+    }
+
+    // ── Badge ──
+    const badgeHTML = product.badge
+      ? `<div class="camera-badge">${product.badge}</div>` : '';
+
+    // ── Feature tags – split desc by | or comma ──
+    const tags = (product.desc || '')
+      .split(/[|,]/).map(t => t.trim()).filter(Boolean)
+      .map(t => `<span class="feat-tag">${t}</span>`).join('');
+
+    return `
+    <div class="camera-card${featClass} fade-in">
+      <div class="camera-img-wrap">
+        ${imgHTML}
+        ${badgeHTML}
+      </div>
+      <div class="camera-info">
+        <div class="camera-name">${product.name || '—'}</div>
+        <div class="camera-type">${product.category || ''}</div>
+        <div class="camera-features">${tags}</div>
+        <div class="camera-bottom">
+          <div class="camera-price">${product.price || ''} <span>/ day</span></div>
+          <button class="rent-btn">→</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function fallbackImgHTML(cardIndex, isFeatured, hidden) {
+    const grad = FALLBACK_GRADIENTS[cardIndex % FALLBACK_GRADIENTS.length];
+    const icon = FALLBACK_ICONS[cardIndex % FALLBACK_ICONS.length];
+    const ratio = isFeatured ? '3/4' : '4/3';
+    const iconSz = isFeatured ? '5rem' : '3.5rem';
+    const display = hidden ? 'none' : 'block';
+    return `<div style="display:${display};background:${grad};aspect-ratio:${ratio};width:100%;position:relative;">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:${iconSz};opacity:0.55;">${icon}</div>
+    </div>`;
+  }
+
+  /* Skeleton card HTML shown while loading */
+  function skeletonHTML(isFeatured) {
+    const featClass = isFeatured ? ' featured' : '';
+    const ratio = isFeatured ? '3/4' : '4/3';
+    const grad = isFeatured
+      ? FALLBACK_GRADIENTS[0]
+      : FALLBACK_GRADIENTS[Math.floor(Math.random() * FALLBACK_GRADIENTS.length)];
+    return `
+    <div class="camera-card${featClass} fade-in">
+      <div class="camera-img-wrap">
+        <div style="background:${grad};aspect-ratio:${ratio};width:100%;"></div>
+      </div>
+      <div class="camera-info">
+        <div class="skel skel-title"></div>
+        <div class="skel skel-sub"></div>
+        <div class="camera-features" style="gap:8px;display:flex;margin-bottom:24px;">
+          <div class="skel skel-tag"></div>
+          <div class="skel skel-tag"></div>
+        </div>
+        <div class="camera-bottom">
+          <div class="skel skel-price"></div>
+          <div class="skel skel-btn"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function reObserveAndBind(grid) {
+    grid.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    grid.querySelectorAll('button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+        cursorRing.style.width = '52px'; cursorRing.style.height = '52px';
+        cursorRing.style.opacity = '0.3';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+        cursorRing.style.width = '36px'; cursorRing.style.height = '36px';
+        cursorRing.style.opacity = '0.5';
+      });
+    });
+  }
+
+  async function loadCameras() {
+    const grid = document.getElementById('cameraGrid');
+
+    // Show skeletons immediately (1 featured + 3 regular)
+    grid.innerHTML = skeletonHTML(true) +
+      skeletonHTML(false) + skeletonHTML(false) + skeletonHTML(false);
+    reObserveAndBind(grid);
+
+    try {
+      const res = await fetch(CSV_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const rows = parseCSV(text);
+      if (rows.length < 2) throw new Error('No data rows found');
+
+      // Build header → column-index map (lowercase, spaces stripped)
+      const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, ''));
+      const idxMap  = {};
+      headers.forEach((h, i) => { idxMap[h] = i; });
+
+      const products = rows.slice(1)
+        .filter(r => r.some(c => c))          // skip blank rows
+        .map(row => toProduct(row, idxMap));
+
+      if (!products.length) throw new Error('Product list is empty');
+
+      grid.innerHTML = products.map((p, i) => cardHTML(p, i)).join('');
+      reObserveAndBind(grid);
+
+    } catch (err) {
+      console.warn('Lenora: could not load sheet data –', err.message);
+      grid.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:80px 20px;">
+          <div style="font-size:3rem;margin-bottom:16px;">🎞</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;
+                      color:var(--espresso);margin-bottom:10px;">
+            The collection is on its way
+          </div>
+          <p style="font-size:0.85rem;color:#8C6555;max-width:360px;margin:0 auto;">
+            Couldn't reach the sheet. Make sure it's published via
+            File → Share → Publish to web → CSV.
+          </p>
+        </div>`;
+    }
+  }
+
+  loadCameras();
+</script>
+</body>
+</html>
